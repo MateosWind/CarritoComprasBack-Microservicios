@@ -1,6 +1,4 @@
 # Carrito de compras - Microservicios
-# Con Supabase: .env con DB_HOST, DB_PORT, DB_USER, DB_PASSWORD (pooler :6543).
-# Los microservicios usan esa BD; el servicio postgres es opcional (desarrollo local).
 # Ejecutar: docker compose up -d --build
 
 services:
