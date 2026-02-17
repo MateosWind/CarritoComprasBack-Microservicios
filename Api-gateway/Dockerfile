@@ -5,14 +5,14 @@ WORKDIR /app
 # 1. Copiamos TODO el proyecto (el pom padre y todas las carpetas de los módulos)
 COPY . .
 
-# 2. Compilamos SOLO el módulo "Api-gateway" (y sus dependencias internas si las tuviera)
-RUN mvn clean package -pl Api-gateway -am -DskipTests -B -q
+# 2. -pl usa el artifactId (minúsculas). JAR path = carpeta exacta en GitHub.
+RUN mvn clean package -pl api-gateway -am -DskipTests -B -q
 
 # Run stage
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# 3. JAR generado en Api-gateway/target
+# 3. Ruta exacta de la carpeta en el repo
 ARG JAR_FILE=Api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar
 COPY --from=build /app/${JAR_FILE} app.jar
 

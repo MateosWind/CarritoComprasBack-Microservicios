@@ -5,14 +5,14 @@ WORKDIR /app
 # 1. Copiamos TODO el proyecto (el pom padre y todas las carpetas de los módulos)
 COPY . .
 
-# 2. Compilamos SOLO el módulo "Carrito-C" (y sus dependencias internas si las tuviera)
-RUN mvn clean package -pl Carrito-C -am -DskipTests -B -q
+# 2. -pl usa el artifactId (minúsculas). JAR path = carpeta exacta en GitHub.
+RUN mvn clean package -pl carrito-c -am -DskipTests -B -q
 
 # Run stage
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# 3. JAR generado en Carrito-C/target
+# 3. Ruta exacta de la carpeta en el repo (Carrito-C con C mayúscula)
 ARG JAR_FILE=Carrito-C/target/carrito-c-0.0.1-SNAPSHOT.jar
 COPY --from=build /app/${JAR_FILE} app.jar
 
