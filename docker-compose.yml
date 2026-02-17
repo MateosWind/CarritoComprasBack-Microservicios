@@ -1,0 +1,113 @@
+# Carrito de compras - Microservicios
+# Con Supabase: .env con DB_HOST, DB_PORT, DB_USER, DB_PASSWORD (pooler :6543).
+# Los microservicios usan esa BD; el servicio postgres es opcional (desarrollo local).
+# Ejecutar: docker compose up -d --build
+
+services:
+  # Opcional: solo si usas PostgreSQL local en lugar de Supabase
+  postgres:
+    image: postgres:16-alpine
+    container_name: carrito-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  eureka-server:
+    build:
+      context: ./Eureka-server
+      dockerfile: Dockerfile
+    container_name: carrito-eureka
+    env_file: .env
+    environment:
+      SPRING_APPLICATION_NAME: Eureka-server
+      SERVER_PORT: 8761
+    ports:
+      - "8761:8761"
+
+  api-gateway:
+    build:
+      context: ./Api-gateway
+      dockerfile: Dockerfile
+    container_name: carrito-api-gateway
+    env_file: .env
+    environment:
+      SPRING_APPLICATION_NAME: Api-gateway
+      SERVER_PORT: 8080
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+
+  productos:
+    build:
+      context: ./Productos
+      dockerfile: Dockerfile
+    container_name: carrito-productos
+    env_file: .env
+    environment:
+      SPRING_APPLICATION_NAME: Productos
+      SERVER_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+  ventas:
+    build:
+      context: ./Ventas
+      dockerfile: Dockerfile
+    container_name: carrito-ventas
+    env_file: .env
+    environment:
+      SPRING_APPLICATION_NAME: Ventas
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka
+    ports:
+      - "8084:8084"
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+  carrito-c:
+    build:
+      context: ./Carrito-C
+      dockerfile: Dockerfile
+    container_name: carrito-c
+    env_file: .env
+    environment:
+      SPRING_APPLICATION_NAME: Carrito-C
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka
+    ports:
+      - "8082:8082"
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+volumes:
+  postgres_data:

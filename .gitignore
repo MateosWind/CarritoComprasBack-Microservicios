@@ -1,0 +1,24 @@
+# Variables de entorno con secretos (usar .env.example como plantilla)
+.env
+
+# Maven
+target/
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea
+*.iml
+.vscode/
+*.iws
+*.ipr
+.classpath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# OS
+.DS_Store
+Thumbs.db
