@@ -2,17 +2,18 @@
 FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 
-COPY pom.xml .
-RUN mvn dependency:go-offline -B -q
+# 1. Copiamos TODO el proyecto (el pom padre y todas las carpetas de los módulos)
+COPY . .
 
-COPY src ./src
-RUN mvn package -DskipTests -B -q
+# 2. Compilamos SOLO el módulo "Eureka-server" (y sus dependencias internas si las tuviera)
+RUN mvn clean package -pl Eureka-server -am -DskipTests -B -q
 
 # Run stage
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-ARG JAR_FILE=target/eureka-server-0.0.1-SNAPSHOT.jar
+# 3. JAR generado en Eureka-server/target
+ARG JAR_FILE=Eureka-server/target/eureka-server-0.0.1-SNAPSHOT.jar
 COPY --from=build /app/${JAR_FILE} app.jar
 
 EXPOSE 8761

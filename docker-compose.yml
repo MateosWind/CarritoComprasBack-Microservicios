@@ -22,8 +22,8 @@ services:
 
   eureka-server:
     build:
-      context: ./Eureka-server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Eureka-server/Dockerfile
     container_name: carrito-eureka
     env_file: .env
     environment:
@@ -34,8 +34,8 @@ services:
 
   api-gateway:
     build:
-      context: ./Api-gateway
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Api-gateway/Dockerfile
     container_name: carrito-api-gateway
     env_file: .env
     environment:
@@ -49,8 +49,8 @@ services:
 
   productos:
     build:
-      context: ./Productos
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Productos/Dockerfile
     container_name: carrito-productos
     env_file: .env
     environment:
@@ -69,8 +69,8 @@ services:
 
   ventas:
     build:
-      context: ./Ventas
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Ventas/Dockerfile
     container_name: carrito-ventas
     env_file: .env
     environment:
@@ -89,8 +89,8 @@ services:
 
   carrito-c:
     build:
-      context: ./Carrito-C
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Carrito-C/Dockerfile
     container_name: carrito-c
     env_file: .env
     environment:
